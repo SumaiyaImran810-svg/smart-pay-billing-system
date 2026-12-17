@@ -1,0 +1,6 @@
+{
+  "name": "smart-pay",
+  "version": "1.0.0",
+  "description": "Smart Pay billing - website + shared data file for the MASM program",
+  "scripts": { "start": "node server.js" }
+}

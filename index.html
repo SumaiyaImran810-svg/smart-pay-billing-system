@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Pay | Billing System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>SMART PAY<small>Billing Management</small></div>
+        </div>
+
+        <p class="nav-heading">MAIN MENU</p>
+        <nav>
+            <a href="#dashboard" class="nav-link active">▦ <span>Dashboard</span></a>
+            <a href="#products" class="nav-link">▥ <span>Manage Products</span></a>
+            <a href="#new-bill" class="nav-link">＋ <span>Generate New Bill</span></a>
+            <a href="#payment" class="nav-link">▣ <span>Process Payment</span></a>
+            <a href="#refund" class="nav-link">↶ <span>Refund</span></a>
+            <a href="#receipt" class="nav-link">▤ <span>Receipt</span></a>
+            <a href="#history" class="nav-link">◷ <span>Transaction History</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>Smart Pay System</strong>
+            <p>COAL Semester Project</p>
+            <p>MASM + Irvine32</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Workspace / Overview</p>
+                <h1 id="page-heading">Dashboard Overview</h1>
+            </div>
+            <span id="sync-status" class="sync-status sync-off">○ Starting…</span>
+            <div class="admin-profile">
+                <div class="avatar">SP</div>
+                <div><strong>Administrator</strong><small>Billing Manager</small></div>
+            </div>
+        </header>
+
+        <section id="dashboard" class="page-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Business Overview</h2>
+                    <p>Summary of your billing activities</p>
+                </div>
+                <span class="date-label" id="today-date"></span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card blue-card">
+                    <div class="stat-label">Total Transactions</div>
+                    <div class="stat-number" id="total-transactions">0</div>
+                    <div class="stat-note">All recorded bills</div>
+                </div>
+                <div class="stat-card green-card">
+                    <div class="stat-label">Total Sales</div>
+                    <div class="stat-number" id="total-sales">₨ 0</div>
+                    <div class="stat-note">Completed payments</div>
+                </div>
+                <div class="stat-card orange-card">
+                    <div class="stat-label">Pending Payments</div>
+                    <div class="stat-number" id="pending-payments">0</div>
+                    <div class="stat-note">Awaiting full payment</div>
+                </div>
+                <div class="stat-card red-card">
+                    <div class="stat-label">Total Refunds</div>
+                    <div class="stat-number" id="total-refunds">₨ 0</div>
+                    <div class="stat-note">Refunded amount</div>
+                </div>
+            </div>
+
+            <div class="panel recent-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Transactions</h3>
+                        <p>Your latest billing activity</p>
+                    </div>
+                    <a href="#history" class="text-link">View All</a>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Date</th>
+                                <th>Final Bill</th>
+                                <th>Paid</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-table">
+                            <tr><td colspan="5" class="empty-cell">No transactions yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="products" class="page-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Manage Products</h2>
+                    <p>Add products with price and stock. Using an existing ID adds to its stock.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <form id="product-form" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="prod-id">Product ID (number)</label>
+                            <input id="prod-id" type="number" step="1" placeholder="e.g. 101">
+                        </div>
+                        <div class="form-group">
+                            <label for="prod-name">Product Name</label>
+                            <input id="prod-name" type="text" maxlength="15" placeholder="Max 15 characters">
+                        </div>
+                        <div class="form-group">
+                            <label for="prod-price">Unit Price (Rs.)</label>
+                            <input id="prod-price" type="number" step="1" placeholder="Enter price">
+                        </div>
+                        <div class="form-group">
+                            <label for="prod-stock">Stock Quantity</label>
+                            <input id="prod-stock" type="number" step="1" placeholder="Enter stock to add">
+                        </div>
+                    </div>
+
+                    <div id="prod-message" class="message hidden"></div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Add / Restock Product</button>
+                        <button type="reset" class="btn btn-light">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel cart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Product Catalog</h3>
+                        <p>Stock goes down when a bill is saved</p>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Name</th>
+                                <th>Unit Price</th>
+                                <th>Stock</th>
+                                <th>Availability</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-table">
+                            <tr><td colspan="5" class="empty-cell">No products yet. Add one above.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="new-bill" class="page-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Generate New Bill</h2>
+                    <p>Pick products from the catalog (up to 5). Price and stock are checked automatically.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <form id="bill-form" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="product-id">Select Product</label>
+                            <select id="product-id">
+                                <option value="">Select a product</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-name">Product Name</label>
+                            <input id="product-name" type="text" readonly placeholder="Filled automatically">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-price">Unit Price (Rs.)</label>
+                            <input id="product-price" type="text" readonly placeholder="Filled automatically">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-quantity">Quantity</label>
+                            <input id="product-quantity" type="number" step="1" placeholder="Enter quantity">
+                        </div>
+                    </div>
+                    <p id="stock-hint" class="field-hint"></p>
+
+                    <div id="bill-message" class="message hidden"></div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">+ Add Item</button>
+                        <button type="reset" class="btn btn-light">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel cart-panel hidden" id="cart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Items on this Bill</h3>
+                        <p id="cart-count">0 of 5 items</p>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product</th>
+                                <th>Unit Price</th>
+                                <th>Qty</th>
+                                <th>Item Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cart-table"></tbody>
+                    </table>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary" id="generate-bill">Generate Bill</button>
+                    <button type="button" class="btn btn-light" id="clear-cart">Clear Items</button>
+                </div>
+            </div>
+
+            <div class="panel bill-result hidden" id="bill-result">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Bill Calculation</h3>
+                        <p id="draft-id">Draft bill</p>
+                    </div>
+                    <span class="status status-pending">Unpaid</span>
+                </div>
+
+                <div id="result-items"></div>
+
+                <div class="calculation-box">
+                    <div><span>Subtotal</span><strong id="calc-subtotal">₨ 0</strong></div>
+                    <div><span>Discount (10%)</span><strong id="calc-discount">− ₨ 0</strong></div>
+                    <div><span>Tax (10% after discount)</span><strong id="calc-tax">₨ 0</strong></div>
+                    <div class="grand-total"><span>Final Bill</span><strong id="calc-final">₨ 0</strong></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary" id="go-payment">Save Bill &amp; Proceed to Payment</button>
+                    <button type="button" class="btn btn-light" id="cancel-draft">Cancel Bill</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="payment" class="page-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Process Payment</h2>
+                    <p>Receive payment and calculate change</p>
+                </div>
+            </div>
+
+            <div class="panel narrow-panel">
+                <form id="payment-form" novalidate>
+                    <div class="form-group">
+                        <label for="payment-bill">Select Unpaid Bill</label>
+                        <select id="payment-bill">
+                            <option value="">Select a bill</option>
+                        </select>
+                    </div>
+
+                    <div class="payment-due">
+                        <span>Remaining Amount Due</span>
+                        <strong id="amount-due">₨ 0</strong>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount-paid">Amount Paid (PKR)</label>
+                        <input id="amount-paid" type="number" step="1" placeholder="Enter amount received">
+                    </div>
+
+                    <div id="payment-message" class="message hidden"></div>
+
+                    <button type="submit" class="btn btn-primary full-button">Confirm Payment</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="refund" class="page-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Process Refund</h2>
+                    <p>Refund an amount from a completed transaction</p>
+                </div>
+            </div>
+
+            <div class="panel narrow-panel">
+                <form id="refund-form" novalidate>
+                    <div class="form-group">
+                        <label for="refund-transaction">Select Transaction</label>
+                        <select id="refund-transaction">
+                            <option value="">Select a completed transaction</option>
+                        </select>
+                    </div>
+
+                    <div class="payment-due">
+                        <span>Remaining Refundable Amount</span>
+                        <strong id="refundable-amount">₨ 0</strong>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="refund-amount">Refund Amount (PKR)</label>
+                        <input id="refund-amount" type="number" step="1" placeholder="Enter refund amount">
+                    </div>
+
+                    <div id="refund-message" class="message hidden"></div>
+
+                    <button type="submit" class="btn btn-primary full-button">Process Refund</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="receipt" class="page-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Print Receipt</h2>
+                    <p>View and print a transaction receipt</p>
+                </div>
+            </div>
+
+            <div class="panel narrow-panel">
+                <div class="form-group">
+                    <label for="receipt-select">Select Transaction</label>
+                    <select id="receipt-select">
+                        <option value="">Select a transaction</option>
+                    </select>
+                </div>
+
+                <div id="receipt-content" class="receipt hidden"></div>
+
+                <div id="console-wrap" class="hidden">
+                    <p class="console-title">Console output (same text the MASM program prints)</p>
+                    <pre id="console-view" class="console-view"></pre>
+                </div>
+
+                <button type="button" id="print-receipt" class="btn btn-primary full-button hidden">Print Receipt</button>
+            </div>
+        </section>
+
+        <section id="history" class="page-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Transaction History</h2>
+                    <p>All bills, payments and refunds</p>
+                </div>
+                <button type="button" id="clear-history" class="btn btn-danger-outline">Clear All Data</button>
+            </div>
+
+            <div class="panel">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Product</th>
+                                <th>Subtotal</th>
+                                <th>Final Bill</th>
+                                <th>Paid</th>
+                                <th>Status</th>
+                                <th>Flags</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table">
+                            <tr><td colspan="8" class="empty-cell">No transactions yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer>Smart Pay Billing System · COAL Semester Project</footer>
+
+    </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
